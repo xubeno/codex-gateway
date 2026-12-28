@@ -1,0 +1,64 @@
+# Local toolchain, caches, previews and downloaded dependencies
+/.tools/
+/.cache/
+/tmp/
+node_modules/
+
+# Windows builds and release packages
+/bin/
+/build/
+/dist/
+/CodexGateway-Windows-*.zip
+*.exe
+*.exe~
+*.syso
+*.pdb
+
+# Go workspace overrides, test binaries and coverage reports
+/go.work
+/go.work.sum
+*.test
+*.prof
+/coverage/
+/coverage.out
+/coverage.html
+/coverage.txt
+
+# Local settings, credentials and signing keys
+.env
+.env.*
+!.env.example
+!.env.sample
+/.codex/
+/auth.json
+*.key
+*.pem
+*.pfx
+*.p12
+
+# SQLite databases, sidecars, backups and logs
+*.db
+*.db-*
+*.db.*
+*.sqlite
+*.sqlite-*
+*.sqlite.*
+*.sqlite3
+*.sqlite3-*
+*.sqlite3.*
+*.log
+*.log.*
+/logs/
+
+# Editor, operating system and temporary files
+/.idea/
+/.vscode/
+/.vs/
+*.swp
+*.swo
+*.tmp
+*.bak
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini

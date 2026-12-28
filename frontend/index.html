@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Codex Gateway</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><nav>
+  <div class="brand"><b data-icon="terminal"></b>Codex Gateway</div>
+  <div class="tabs">
+    <button data-tab="home" class="current">概览</button><button data-tab="keys">密钥管理</button><button data-tab="usage">用量统计</button><button data-tab="logs">请求日志</button>
+  </div>
+  <button class="plain settings" id="settings"><i data-icon="settings"></i>设置</button>
+</nav></header>
+<main>
+<div id="warning" hidden></div>
+<section id="home">
+  <div class="heading"><h1>网关概览</h1><span id="running" class="pill">初始化中</span>
+    <button class="normal push" id="power" disabled>启动网关</button>
+  </div>
+  <div class="pair">
+    <article class="connect">
+      <div class="row"><h2>API 连接</h2><span class="hint push"><i data-icon="lock"></i>仅本机访问</span></div>
+      <label for="address">Base URL</label>
+      <div class="field"><code id="address">—</code><button title="复制 Base URL" aria-label="复制 Base URL" id="copyAddress" class="icon" disabled><i data-icon="copy"></i></button></div>
+      <label><span>API Key</span><select class="push" aria-label="选择密钥" id="keyChoice"></select></label>
+      <div class="field"><code id="keyMask">—</code><button title="复制完整 API Key" aria-label="复制完整 API Key" id="copyKey" class="icon" disabled><i data-icon="copy"></i></button></div>
+    </article>
+    <article class="subscription">
+      <div class="row"><h2>Codex 订阅</h2><button id="refresh" class="link push" hidden><i data-icon="refresh"></i>刷新</button></div>
+      <div id="signedOut">
+        <div class="illustration"><svg viewBox="0 0 150 104" fill="none" aria-hidden="true">
+        <defs><linearGradient id="a" x1="0" y1=".5" x2="1" y2=".5"><stop stop-color="#2845b8"/><stop offset="1" stop-color="#6485ff"/></linearGradient>
+        <linearGradient id="b" x2=".85" y2="1"><stop stop-color="#829dfe"/><stop offset="1" stop-color="#3051db"/></linearGradient>
+        <path id="tile" d="M31 45Q25 42 31 39L71 19Q76 16 81 19L121 39Q127 42 121 45L81 66Q76 69 71 66Z"/>
+        </defs>
+        <ellipse cx="76" cy="58" rx="70" ry="29" transform="rotate(-23 76 58)" stroke="#c3ceff" stroke-dasharray="3 4"/>
+        <use href="#tile" y="28" fill="#d6dfff" stroke="#aebffb"/>
+        <use href="#tile" y="17" fill="#99b1ff" stroke="#7798ff"/>
+        <use href="#tile" y="7" fill="url(#a)"/><use href="#tile" fill="url(#b)"/>
+        <path d="M57 43L69 37L81 43M73 49L85 43" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="19" cy="83" r="3" fill="#8ca1fc"/><circle cx="129" cy="23" r="3" fill="#5578ee"/>
+        <path d="M34 15h10m-5 -5v10M117 77h8m-4 -4v8" stroke="#7d98f2" stroke-width="2" stroke-linecap="round"/>
+        </svg></div>
+        <div><h3 id="loginTitle">尚未连接账号</h3><p id="loginHint">在浏览器中登录并授权。</p></div>
+        <button class="primary wide" id="login" disabled>连接 Codex<i data-icon="external"></i></button>
+      </div>
+      <div id="signedIn" hidden>
+        <div class="row account"><strong id="account"></strong><span id="plan"></span></div>
+        <div id="windows"></div>
+        <div class="row subfoot"><button id="models" class="link">查看模型</button><span id="updated" class="push small"></span></div>
+      </div>
+    </article>
+  </div>
+  <article class="metrics">
+    <div><i data-icon="arrows"></i><span>今日请求</span><strong id="requests">0</strong></div>
+    <div><i data-icon="box"></i><span>今日 Token</span><strong id="tokens">0</strong></div>
+    <div><i data-icon="check"></i><span>成功率</span><strong id="rate">—</strong></div>
+    <div><i data-icon="time"></i><span>平均耗时</span><strong id="latency">—</strong></div>
+  </article>
+  <article class="logs"><div class="tableHead row"><h2>最近请求</h2><button class="link push" data-tab="usage">按密钥统计</button><button class="link spaced" data-tab="logs">全部日志<i data-icon="right"></i></button></div><div id="recent"></div></article>
+</section>
+<section id="keys" hidden>
+ <div class="heading"><h1>密钥管理</h1><button class="primary push" id="add"><i data-icon="add"></i>新建密钥</button></div>
+ <article class="logs" id="keyTable"></article>
+ <p class="note">可为不同应用分别创建密钥。所有密钥共用当前订阅额度，停用或重置后，旧密钥将无法发起新请求。</p>
+</section>
+<section id="usage" hidden>
+ <div class="heading">
+  <h1>用量统计</h1>
+  <div class="period push" role="group" aria-label="统计范围">
+   <button data-days="1" aria-pressed="true">今日</button>
+   <button data-days="7" aria-pressed="false">近 7 天</button>
+   <button data-days="30" aria-pressed="false">近 30 天</button>
+   <button data-days="0" aria-pressed="false">全部</button>
+  </div>
+ </div>
+ <div id="usageScope" class="row" hidden></div>
+ <div id="usageContent" aria-live="polite"></div>
+ <p id="usageLegacy" class="note" hidden>旧版日志只保存了密钥名称。升级时仍保留的记录按旧名称单列，无法补回缓存明细。</p>
+ <details class="help">
+  <summary>用量和命中率怎么算？</summary>
+  <p>缓存命中率 = 命中的输入 Token 总数 ÷ 同一批请求的输入 Token 总数。未命中量和命中率都只使用输入大于零且缓存数据有效的请求。</p>
+  <p>输入已包含缓存命中，输出已包含推理。总量优先取自上游，缺失时将完整的输入和输出相加。占比按本页已知的总 Token 计算，与订阅剩余额度分开统计。</p>
+  <p>「—」表示数据未知，星号和斜纹柱表示数据只覆盖部分请求。选择近 7 天或近 30 天可查看每日趋势，移动鼠标或点击柱形查看当天的用量。</p>
+  <p>按本机日期和密钥编号统计经过网关的推理请求。重置后的密钥单独计数。清空请求日志不会删除用量统计。</p>
+ </details>
+</section>
+<section id="logs" hidden>
+ <div class="heading"><h1>请求日志</h1><button class="link" data-tab="usage">查看用量统计<i data-icon="right"></i></button>
+ <select class="push" id="logFilter" aria-label="按密钥筛选日志"><option value="">全部密钥</option></select>
+ <button class="normal" id="clear"><i data-icon="trash"></i>清空日志</button></div>
+ <article class="logs" id="history"></article>
+ <p class="note">可筛选最近 100 条推理请求。缓存命中计入输入，推理计入输出。未返回的指标显示为「—」。日志不记录提示词、回复或密钥内容。</p>
+</section>
+</main>
+<dialog id="modal">
+ <form id="form">
+  <div class="row"><h2 id="dialogTitle"></h2><button type="button" id="close" class="icon push" aria-label="关闭"><i data-icon="x"></i></button></div>
+  <div id="content"></div>
+  <div id="modalError" hidden></div>
+  <div class="actions"><button class="normal" type="button" id="cancel">取消</button><button class="primary" id="submit" type="submit">确认</button></div>
+ </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="usage.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
